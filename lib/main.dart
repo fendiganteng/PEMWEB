@@ -1,13 +1,17 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 
-import 'controllers/counter_controller.dart';
-import 'pages/counter_obx_page.dart';
-import 'pages/counter_getbuilder_page.dart';
+import 'routes/app_pages.dart';
+import 'routes/app_routes.dart';
 
-void main() {
-  Get.put(CounterController(), permanent: true);
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Inisialisasi penyimpanan lokal.
+  await GetStorage.init();
+
   runApp(const MyApp());
 }
 
@@ -16,90 +20,40 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final storage = GetStorage();
+
+    // Membaca tema yang sebelumnya disimpan.
+    final bool isDarkMode =
+        storage.read<bool>('darkMode') ?? false;
+
     return GetMaterialApp(
+      title: 'Katalog GetX',
       debugShowCheckedModeBanner: false,
-      title: 'Counter GetX',
+
+      // Tema terang.
       theme: ThemeData(
         useMaterial3: true,
+        brightness: Brightness.light,
         colorSchemeSeed: Colors.indigo,
       ),
-      home: const HomePage(),
-    );
-  }
-}
 
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+      // Tema gelap.
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.dark,
+        colorSchemeSeed: Colors.indigo,
+      ),
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Praktikum 9 - GetX'),
-        backgroundColor: Colors.indigo,
-        foregroundColor: Colors.white,
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Icon(
-                Icons.layers_outlined,
-                size: 85,
-                color: Colors.indigo,
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'COUNTER GETX',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                'Perbandingan Obx dan GetBuilder',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 30),
-              ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.indigo,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.all(18),
-                ),
-                onPressed: () {
-                  Get.to(() => const CounterObxPage());
-                },
-                icon: const Icon(Icons.bolt),
-                label: const Text('Counter Obx'),
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.teal,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.all(18),
-                ),
-                onPressed: () {
-                  Get.to(() => const CounterGetBuilderPage());
-                },
-                icon: const Icon(Icons.sync),
-                label: const Text('Counter GetBuilder'),
-              ),
-              const SizedBox(height: 40),
-              const Text(
-                'M. Mauludiy Efendi\n4123015\nSistem Informasi',
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      ),
+      // Menggunakan tema dari penyimpanan lokal.
+      themeMode: isDarkMode
+          ? ThemeMode.dark
+          : ThemeMode.light,
+
+      // Route awal aplikasi.
+      initialRoute: AppRoutes.home,
+
+      // Mendaftarkan semua named route.
+      getPages: AppPages.pages,
     );
   }
 }
